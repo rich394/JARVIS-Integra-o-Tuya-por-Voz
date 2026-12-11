@@ -29,6 +29,7 @@ TUDO_LIGADO = {
     "internet": True,
     "email": True,
     "outros_drives": False,
+    "casa_inteligente": False,
 }
 
 
