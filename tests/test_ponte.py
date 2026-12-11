@@ -147,7 +147,6 @@ def test_ponte_entrega_comando_de_luz_e_exige_token() -> None:
         worker.join(timeout=2)
 
 
-
 def test_ponte_atualiza_permissao_legacy_sem_liberar_casa_inteligente(monkeypatch) -> None:
     from jarvis.ui import preferencias
 
