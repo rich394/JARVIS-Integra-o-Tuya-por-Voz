@@ -59,12 +59,14 @@ def test_tuya_endpoint_so_aceita_data_centers_conhecidos() -> None:
 
 
 def test_tuya_switch_code_escolhe_comando_booleano_switch_1() -> None:
-    client = TuyaCloudClient({
-        "endpoint": "https://openapi-ueaz.tuyaus.com",
-        "client_id": "client",
-        "client_secret": "secret",
-        "device_id": "device",
-    })
+    client = TuyaCloudClient(
+        {
+            "endpoint": "https://openapi-ueaz.tuyaus.com",
+            "client_id": "client",
+            "client_secret": "secret",
+            "device_id": "device",
+        }
+    )
     client._api = lambda *_args, **_kwargs: {"functions": [
         {"code": "countdown_1", "type": "Integer"},
         {"code": "switch_1", "type": "Boolean"},
