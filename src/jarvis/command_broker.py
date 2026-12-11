@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import queue
 import threading
-import time
 import uuid
 from typing import Any
 
@@ -23,7 +22,6 @@ class CommandBroker:
             return {"success": False, "error": "Ação de luz inválida."}
         command_id = uuid.uuid4().hex
         event = threading.Event()
-        item = {"id": command_id, "action": action, "created": time.monotonic()}
         with self._lock:
             self._pending[command_id] = {"event": event, "result": None}
             try:
