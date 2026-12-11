@@ -228,7 +228,9 @@ def create_server(
 
         def do_POST(self) -> None:  # noqa: N802
             path = urlsplit(self.path).path
-            if path not in ("/api/chat", "/api/permissions", "/api/commands", "/api/commands/result"):
+            if path not in (
+                "/api/chat", "/api/permissions", "/api/commands", "/api/commands/result"
+            ):
                 self._send_json(404, {"error": "rota nao encontrada"})
                 return
             if not self._origin_ok():
@@ -264,8 +266,14 @@ def create_server(
             if path == "/api/commands/result":
                 command_id = body.get("id")
                 success = body.get("success")
-                if not isinstance(command_id, str) or len(command_id) != 32 or not isinstance(success, bool):
-                    self._send_json(400, {"success": False, "error": "resultado de comando invalido"})
+                if (
+                    not isinstance(command_id, str)
+                    or len(command_id) != 32
+                    or not isinstance(success, bool)
+                ):
+                    self._send_json(
+                        400, {"success": False, "error": "resultado de comando invalido"}
+                    )
                     return
                 result = {
                     "success": success,
@@ -273,7 +281,9 @@ def create_server(
                     "error": str(body.get("error", ""))[:300],
                 }
                 if not broker.complete(command_id, result):
-                    self._send_json(404, {"success": False, "error": "comando expirado ou desconhecido"})
+                    self._send_json(
+                        404, {"success": False, "error": "comando expirado ou desconhecido"}
+                    )
                     return
                 self._send_json(200, {"success": True})
                 return
