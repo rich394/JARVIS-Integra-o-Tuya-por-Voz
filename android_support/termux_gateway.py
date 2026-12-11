@@ -28,11 +28,11 @@ CONFIG_PATH = Path(os.environ.get("JARVIS_GATEWAY_CONFIG", BASE_DIR / "jarvis_ga
 MAX_BODY_BYTES = 8192
 ALLOWED_TUYA_ENDPOINTS = {
     "https://openapi-ueaz.tuyaus.com",  # Eastern America
-    "https://openapi.tuyaus.com",      # Western America
-    "https://openapi.tuyaeu.com",      # Central Europe
-    "https://openapi-weaz.tuyaeu.com", # Western Europe
-    "https://openapi.tuyacn.com",      # China
-    "https://openapi.tuyain.com",      # India
+    "https://openapi.tuyaus.com",  # Western America
+    "https://openapi.tuyaeu.com",  # Central Europe
+    "https://openapi-weaz.tuyaeu.com",  # Western Europe
+    "https://openapi.tuyacn.com",  # China
+    "https://openapi.tuyain.com",  # India
 }
 
 
