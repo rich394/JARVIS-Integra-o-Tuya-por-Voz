@@ -132,10 +132,14 @@ def test_ponte_entrega_comando_de_luz_e_exige_token() -> None:
     worker = threading.Thread(target=celular, daemon=True)
     worker.start()
     try:
-        status, result = _request(server, "/api/commands/next", token="")
+        status, result = _request(server, "/api/commands/next")
         assert status == 401
         status, result = _request(
-            server, "/api/commands", method="POST", token=token, body={"action": "on"}
+            server,
+            "/api/commands",
+            method="POST",
+            token=token,
+            body={"action": "on"},
         )
         assert status == 200 and result == {"success": True, "state": True}
     finally:
@@ -143,7 +147,6 @@ def test_ponte_entrega_comando_de_luz_e_exige_token() -> None:
         server.server_close()
         thread.join(timeout=2)
         worker.join(timeout=2)
-
 
 
 def test_ponte_exige_token_forte() -> None:
