@@ -82,7 +82,7 @@ def _read_or_create_token(token_path: Path) -> tuple[str, bool]:
         # Outra instancia criou o arquivo ao mesmo tempo; use o token que venceu a disputa.
         token = token_path.read_text(encoding="ascii").strip()
         if len(token) < 40:
-            raise RuntimeError("O arquivo de token da ponte esta invalido.")
+            raise RuntimeError("O arquivo de token da ponte esta invalido.") from None
         return token, False
     except OSError as exc:
         raise RuntimeError(f"Nao foi possivel criar o arquivo de seguranca {token_path}") from exc
