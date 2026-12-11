@@ -113,9 +113,7 @@ def test_ponte_entrega_comando_de_luz_e_exige_token() -> None:
     assistant = FakeAssistant()
     token = "f" * 48
     broker = CommandBroker(timeout_s=1)
-    server = create_server(
-        assistant, token, "127.0.0.1", 0, frozenset(), command_broker=broker
-    )
+    server = create_server(assistant, token, "127.0.0.1", 0, frozenset(), command_broker=broker)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
