@@ -7,6 +7,7 @@ import threading
 import urllib.error
 import urllib.request
 
+from jarvis.command_broker import CommandBroker
 from jarvis.ponte import create_server
 
 
@@ -107,6 +108,44 @@ def test_ponte_recusa_origem_nao_autorizada() -> None:
         server.server_close()
         thread.join(timeout=2)
 
+
+
+def test_ponte_entrega_comando_de_luz_e_exige_token() -> None:
+    assistant = FakeAssistant()
+    token = "f" * 48
+    broker = CommandBroker(timeout_s=1)
+    server = create_server(
+        assistant, token, "127.0.0.1", 0, frozenset(), command_broker=broker
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def celular() -> None:
+        command = None
+        for _ in range(100):
+            command = broker.take()
+            if command:
+                break
+            threading.Event().wait(0.005)
+        if command:
+            broker.complete(command["id"], {"success": True, "state": True})
+
+    worker = threading.Thread(target=celular, daemon=True)
+    worker.start()
+    try:
+        status, result = _request(
+            server, "/api/commands/next", token=""
+        )
+        assert status == 401
+        status, result = _request(
+            server, "/api/commands", method="POST", token=token, body={"action": "on"}
+        )
+        assert status == 200 and result == {"success": True, "state": True}
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+        worker.join(timeout=2)
 
 def test_ponte_exige_token_forte() -> None:
     try:
