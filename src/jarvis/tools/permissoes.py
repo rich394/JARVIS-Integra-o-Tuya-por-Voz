@@ -3,7 +3,7 @@
 Modelo (nomes fixos, guardado em ``preferencias.json`` na chave ``"permissoes"``)::
 
     {"arquivos": "nenhum" | "ler" | "ler_gravar" | "ler_gravar_excluir",
-     "apps": bool, "internet": bool, "email": bool, "outros_drives": bool}
+     "apps": bool, "internet": bool, "email": bool, "outros_drives": bool, "casa_inteligente": bool
 
 Regras:
 - PADRAO TUDO DESLIGADO. Sem chave no arquivo, arquivo corrompido ou valor estranho: desligado.
@@ -30,10 +30,11 @@ CHAVE_APPS = "apps"
 CHAVE_INTERNET = "internet"
 CHAVE_EMAIL = "email"
 CHAVE_OUTROS_DRIVES = "outros_drives"
+CHAVE_CASA_INTELIGENTE = "casa_inteligente"
 
 # Niveis de Arquivos, do menor para o maior (cada um inclui os anteriores).
 NIVEIS_ARQUIVOS: tuple[str, ...] = ("nenhum", "ler", "ler_gravar", "ler_gravar_excluir")
-CHAVES_BOOL: tuple[str, ...] = (CHAVE_APPS, CHAVE_INTERNET, CHAVE_EMAIL, CHAVE_OUTROS_DRIVES)
+CHAVES_BOOL: tuple[str, ...] = (CHAVE_APPS, CHAVE_INTERNET, CHAVE_EMAIL, CHAVE_OUTROS_DRIVES, CHAVE_CASA_INTELIGENTE)
 CHAVES: tuple[str, ...] = (CHAVE_ARQUIVOS, *CHAVES_BOOL)
 
 PADRAO: Mapping[str, Any] = types.MappingProxyType(
@@ -43,6 +44,7 @@ PADRAO: Mapping[str, Any] = types.MappingProxyType(
         CHAVE_INTERNET: False,
         CHAVE_EMAIL: False,
         CHAVE_OUTROS_DRIVES: False,
+        CHAVE_CASA_INTELIGENTE: False,
     }
 )
 
@@ -77,6 +79,7 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "write_word_document": _GRAVAR,
         # arquivos: excluir (a janela Sim/Nao continua obrigatoria)
         "delete_to_trash": _EXCLUIR,
+        "control_light": (CHAVE_CASA_INTELIGENTE, True),
     }
 )
 
@@ -99,6 +102,7 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "create_text_file": "criar arquivos de texto",
         "write_word_document": "criar documentos do Word",
         "delete_to_trash": "mandar arquivos para a Lixeira",
+        "control_light": "ligar ou desligar a luz inteligente",
     }
 )
 NOME_DESCONHECIDO = "ação desconhecida"
@@ -139,6 +143,10 @@ DESCRICOES_CHAVES: Mapping[str, tuple[str, str]] = types.MappingProxyType(
         CHAVE_OUTROS_DRIVES: (
             "Outros discos",
             "Também mexe em outros discos, como D: ou pendrive. Desligado: só nas suas pastas.",
+        ),
+        CHAVE_CASA_INTELIGENTE: (
+            "Casa inteligente",
+            "Permite ligar e desligar a lâmpada Tuya pelo JARVIS. Desligado por padrão.",
         ),
     }
 )
