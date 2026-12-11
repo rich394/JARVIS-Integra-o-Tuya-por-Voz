@@ -300,7 +300,11 @@ def create_server(
                 # Clientes Android antigos enviam o contrato de cinco chaves. A nova
                 # permissao nunca e ativada implicitamente por um cliente desatualizado.
                 if isinstance(permissions, dict) and set(permissions) == {
-                    "arquivos", "apps", "internet", "email", "outros_drives"
+                    "arquivos",
+                    "apps",
+                    "internet",
+                    "email",
+                    "outros_drives",
                 }:
                     permissions = {**permissions, "casa_inteligente": False}
                 if not preferencias.salvar_permissoes(permissions):
