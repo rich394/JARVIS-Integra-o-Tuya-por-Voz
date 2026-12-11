@@ -246,7 +246,7 @@ Se a chave do Google parar de funcionar, aparece um aviso com o botão **Atualiz
 
 ## Integração com painel Android
 
-Veja [`docs/INTEGRACAO_ANDROID.md`](docs/INTEGRACAO_ANDROID.md) para a ponte local protegida entre o painel no Termux e o Jarvis no Windows. A ponte é iniciada com `jarvis --modo ponte`; ela reaproveita o `TextAssistant` e as permissões existentes.
+Veja [`docs/INTEGRACAO_ANDROID.md`](docs/INTEGRACAO_ANDROID.md) para a ponte local protegida entre o painel no Termux e o Jarvis no Windows. A ponte é iniciada com `jarvis --modo ponte`; ela reaproveita o `TextAssistant` e as permissões existentes. A permissão **Casa inteligente** controla separadamente a ferramenta de ligar/desligar a lâmpada Tuya por voz.
 
 ## Permissões
 
