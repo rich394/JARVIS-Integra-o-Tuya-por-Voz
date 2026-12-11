@@ -114,10 +114,11 @@ com o PC, e o gateway continua escutando somente em `127.0.0.1:8081`.
 
 Para controlar a luz pela voz:
 
-1. Mantenha `jarvis --modo ponte` aberto no Windows.
-2. Mantenha o gateway do Termux aberto no celular, com os três campos de conexão preenchidos.
-3. Abra a engrenagem do JARVIS no PC, entre em **Permissões** e ative **Casa inteligente**.
-4. Fale "Jarvis, ligue a luz" ou "Jarvis, desligue a luz".
+1. Mantenha `jarvis --modo ponte` aberto em um terminal do Windows.
+2. Abra o JARVIS normal (`jarvis`) em outro terminal para usar a janela e o microfone.
+3. Mantenha o gateway do Termux aberto no celular, com os três campos de conexão preenchidos.
+4. Na engrenagem do JARVIS no PC, entre em **Permissões** e ative **Casa inteligente**.
+5. Fale "Jarvis, ligue a luz" ou "Jarvis, desligue a luz".
 
 A permissão **Casa inteligente** começa desligada e não libera nenhuma outra ferramenta. Se o
 celular ou a ponte estiverem indisponíveis, o JARVIS informa que não conseguiu confirmar a ação.
