@@ -185,6 +185,7 @@ def test_ponte_atualiza_permissao_legacy_sem_liberar_casa_inteligente(monkeypatc
         server.server_close()
         thread.join(timeout=2)
 
+
 def test_ponte_exige_token_forte() -> None:
     try:
         create_server(FakeAssistant(), "curto", "127.0.0.1", 0, frozenset())
