@@ -297,6 +297,12 @@ def create_server(
                 from jarvis.ui import preferencias
 
                 permissions = body.get("permissions")
+                # Clientes Android antigos enviam o contrato de cinco chaves. A nova
+                # permissao nunca e ativada implicitamente por um cliente desatualizado.
+                if isinstance(permissions, dict) and set(permissions) == {
+                    "arquivos", "apps", "internet", "email", "outros_drives"
+                }:
+                    permissions = {**permissions, "casa_inteligente": False}
                 if not preferencias.salvar_permissoes(permissions):
                     self._send_json(
                         400, {"error": "permissoes invalidas; nenhuma alteracao foi salva"}
