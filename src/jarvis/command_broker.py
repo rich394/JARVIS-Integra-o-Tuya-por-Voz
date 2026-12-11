@@ -32,7 +32,10 @@ class CommandBroker:
         if not event.wait(self.timeout_s):
             with self._lock:
                 self._pending.pop(command_id, None)
-            return {"success": False, "error": "O celular não respondeu a tempo. Confira o Termux e tente novamente."}
+            return {
+                "success": False,
+                "error": "O celular não respondeu a tempo. Confira o Termux e tente novamente.",
+            }
         with self._lock:
             pending = self._pending.pop(command_id, None)
         return pending["result"] if pending and pending["result"] else {
