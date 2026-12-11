@@ -25,8 +25,16 @@ class SmartHomeTools:
         """Liga ou desliga a lâmpada Tuya conectada ao gateway Android. Use on/off."""
         action = action.strip().lower() if isinstance(action, str) else ""
         action = {
-            "ligar": "on", "ligue": "on", "acender": "on", "acenda": "on", "on": "on",
-            "desligar": "off", "desligue": "off", "apagar": "off", "apague": "off", "off": "off",
+            "ligar": "on",
+            "ligue": "on",
+            "acender": "on",
+            "acenda": "on",
+            "on": "on",
+            "desligar": "off",
+            "desligue": "off",
+            "apagar": "off",
+            "apague": "off",
+            "off": "off",
         }.get(action, "")
         if action not in ("on", "off"):
             return "Não executei: informe ligar ou desligar a luz."
