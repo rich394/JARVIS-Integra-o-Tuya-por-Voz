@@ -6,7 +6,6 @@ import json
 import os
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 from jarvis.armazenamento import pasta_usuario
 
@@ -23,7 +22,7 @@ class SmartHomeTools:
             self.port = 8765
 
     def control_light(self, action: str) -> str:
-        """Liga ou desliga a lâmpada Tuya conectada ao gateway Android. action deve ser 'on' ou 'off'."""
+        """Liga ou desliga a lâmpada Tuya conectada ao gateway Android. Use on/off."""
         action = action.strip().lower() if isinstance(action, str) else ""
         action = {
             "ligar": "on", "ligue": "on", "acender": "on", "acenda": "on", "on": "on",
@@ -56,6 +55,10 @@ class SmartHomeTools:
         except (UnicodeDecodeError, json.JSONDecodeError):
             return "A ponte retornou uma resposta inválida."
         if not isinstance(result, dict) or result.get("success") is not True:
-            error = result.get("error", "o celular não confirmou a ação") if isinstance(result, dict) else "resposta inválida"
+            error = (
+                result.get("error", "o celular não confirmou a ação")
+                if isinstance(result, dict)
+                else "resposta inválida"
+            )
             return f"Não consegui {'ligar' if action == 'on' else 'desligar'} a luz: {error}"
         return "Luz ligada." if action == "on" else "Luz desligada."
