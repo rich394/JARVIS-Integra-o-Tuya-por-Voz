@@ -546,7 +546,9 @@ def test_permissoes_estado(prefs: Path) -> None:
     estado = _api().permissoes_estado()
     assert estado["ok"] is True and estado["permissoes"] == DESLIGADO
     assert [n["id"] for n in estado["niveis"]] == list(permissoes.NIVEIS_ARQUIVOS)
-    assert [c["id"] for c in estado["chaves"]] == ["apps", "internet", "email", "outros_drives", "casa_inteligente"]
+    assert [c["id"] for c in estado["chaves"]] == [
+        "apps", "internet", "email", "outros_drives", "casa_inteligente"
+    ]
     assert estado["sempre_bloqueado"] == list(permissoes.SEMPRE_BLOQUEADO)
     excluir = estado["niveis"][-1]["descricao"]
     assert "Mesmo assim ele sempre pergunta antes de apagar" in excluir
