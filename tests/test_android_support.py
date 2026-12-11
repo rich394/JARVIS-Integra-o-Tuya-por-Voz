@@ -44,7 +44,14 @@ def test_wake_on_lan_recusa_mac_invalido() -> None:
 
 def test_tuya_endpoint_so_aceita_data_centers_conhecidos() -> None:
     try:
-        TuyaCloudClient({"endpoint": "https://attacker.example", "client_id": "a", "client_secret": "b", "device_id": "c"})
+        TuyaCloudClient(
+            {
+                "endpoint": "https://attacker.example",
+                "client_id": "a",
+                "client_secret": "b",
+                "device_id": "c",
+            }
+        )
     except GatewayError as error:
         assert "Endpoint Tuya invalido" in str(error)
     else:
