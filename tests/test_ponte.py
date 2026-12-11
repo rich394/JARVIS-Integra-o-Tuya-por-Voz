@@ -147,6 +147,44 @@ def test_ponte_entrega_comando_de_luz_e_exige_token() -> None:
         worker.join(timeout=2)
 
 
+
+def test_ponte_atualiza_permissao_legacy_sem_liberar_casa_inteligente(monkeypatch) -> None:
+    from jarvis.ui import preferencias
+
+    assistant = FakeAssistant()
+    token = "g" * 48
+    legacy = {
+        "arquivos": "ler",
+        "apps": False,
+        "internet": False,
+        "email": False,
+        "outros_drives": False,
+    }
+    saved: list[dict] = []
+    monkeypatch.setattr(
+        preferencias,
+        "salvar_permissoes",
+        lambda value: saved.append(value) is None,
+    )
+    monkeypatch.setattr(preferencias, "carregar_permissoes", lambda: legacy)
+    server = create_server(assistant, token, "127.0.0.1", 0, frozenset())
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        status, result = _request(
+            server,
+            "/api/permissions",
+            method="POST",
+            token=token,
+            body={"permissions": legacy},
+        )
+        assert status == 200 and result["success"] is True
+        assert saved == [{**legacy, "casa_inteligente": False}]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
 def test_ponte_exige_token_forte() -> None:
     try:
         create_server(FakeAssistant(), "curto", "127.0.0.1", 0, frozenset())
@@ -167,6 +205,7 @@ def test_ponte_expõe_permissoes_com_token_e_valida_alteracao(monkeypatch) -> No
         "internet": False,
         "email": False,
         "outros_drives": False,
+        "casa_inteligente": False,
     }
     saved: list[dict] = []
     monkeypatch.setattr(preferencias, "carregar_permissoes", lambda: desired)
