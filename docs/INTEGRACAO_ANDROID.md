@@ -6,9 +6,11 @@ para rodar no Termux. A interface do painel não é alterada por estes arquivos.
 ## 1. Ponte no Windows
 
 A ponte chama o `TextAssistant` original e o mesmo `ToolRegistry` do projeto. Ela não cria
-uma API para executar comandos arbitrários nem permite alterar permissões pelo celular. As
-ferramentas continuam sujeitas às permissões salvas na engrenagem do Jarvis; exclusões continuam
-usando a confirmação do Windows.
+uma API para executar comandos arbitrários. A rota de permissões aceita somente o modelo fechado
+validado pelo Jarvis; clientes Android antigos que enviam cinco chaves continuam compatíveis, e
+a nova permissão de casa inteligente permanece desligada nesses envios. As ferramentas continuam
+sujeitas às permissões salvas na engrenagem do Jarvis; exclusões continuam usando a confirmação
+do Windows.
 
 Instale as dependências e o projeto no Windows, na pasta extraída:
 
