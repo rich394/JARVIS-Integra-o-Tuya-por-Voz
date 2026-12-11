@@ -127,7 +127,8 @@ class TuyaCloudClient:
                 details = json.loads(exc.read().decode("utf-8"))
             except Exception:
                 details = None
-            raise GatewayError(_tuya_error(details) if details else f"Tuya HTTP {exc.code}.") from exc
+            message = _tuya_error(details) if details else f"Tuya HTTP {exc.code}."
+            raise GatewayError(message) from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise GatewayError("Nao foi possivel conectar ao servico Tuya.") from exc
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -155,7 +156,8 @@ class TuyaCloudClient:
     def _switch_code(self) -> str:
         if self._switch_code_cache:
             return self._switch_code_cache
-        result = self._api("GET", f"/v1.0/devices/{urllib.parse.quote(self.device_id, safe='')}/functions")
+        path = f"/v1.0/devices/{urllib.parse.quote(self.device_id, safe='')}/functions"
+        result = self._api("GET", path)
         functions = result.get("functions", []) if isinstance(result, dict) else []
         if not isinstance(functions, list):
             raise GatewayError("A lista de funcoes do dispositivo veio em formato inesperado.")
@@ -224,7 +226,9 @@ def _call_pc(
     base = str(config.get("pc_bridge_url", "")).rstrip("/")
     token = str(config.get("pc_bridge_token", ""))
     if not base.startswith("http://") or not token:
-        raise GatewayError("Configure pc_bridge_url e pc_bridge_token quando a ponte Windows estiver pronta.")
+        raise GatewayError(
+            "Configure pc_bridge_url e pc_bridge_token quando a ponte Windows estiver pronta."
+        )
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
     request = urllib.request.Request(
         base + path,
@@ -250,7 +254,11 @@ def _call_pc(
 
 def create_handler(config: dict[str, Any]):
     tuya_cfg = config.get("tuya", {})
-    tuya = TuyaCloudClient(tuya_cfg) if isinstance(tuya_cfg, dict) and tuya_cfg.get("client_id") else None
+    tuya = (
+        TuyaCloudClient(tuya_cfg)
+        if isinstance(tuya_cfg, dict) and tuya_cfg.get("client_id")
+        else None
+    )
     origins = set(config.get("allowed_origins", ["http://127.0.0.1:8080", "http://localhost:8080"]))
 
     class Handler(BaseHTTPRequestHandler):
@@ -317,14 +325,22 @@ def create_handler(config: dict[str, Any]):
                 elif path == "/api/status":
                     try:
                         pc = _call_pc(config, "GET", "/api/status")
-                        self._send(200, {"pc": pc.get("pc", "online"), "assistant": pc.get("assistant", "unknown")})
+                        self._send(
+                            200,
+                            {
+                                "pc": pc.get("pc", "online"),
+                                "assistant": pc.get("assistant", "unknown"),
+                            },
+                        )
                     except GatewayError:
                         self._send(200, {"pc": "offline", "assistant": "offline"})
                 elif path == "/api/permissions":
                     self._send(200, _call_pc(config, "GET", "/api/permissions"))
                 elif path == "/api/light":
                     if tuya is None:
-                        raise GatewayError("Configure os dados Tuya no arquivo jarvis_gateway.json.")
+                        raise GatewayError(
+                            "Configure os dados Tuya no arquivo jarvis_gateway.json."
+                        )
                     self._send(200, tuya.status())
                 else:
                     self._send(404, {"error": "rota nao encontrada"})
@@ -349,18 +365,28 @@ def create_handler(config: dict[str, Any]):
                     wol = config.get("wake_on_lan", {})
                     if not isinstance(wol, dict):
                         raise GatewayError("Configuracao Wake-on-LAN invalida.")
-                    wake_on_lan(str(wol.get("mac", "")), str(wol.get("broadcast", "255.255.255.255")), int(wol.get("port", 9)))
+                    wake_on_lan(
+                        str(wol.get("mac", "")),
+                        str(wol.get("broadcast", "255.255.255.255")),
+                        int(wol.get("port", 9)),
+                    )
                     self._send(200, {"success": True, "message": "pacote Wake-on-LAN enviado"})
                 elif path == "/api/permissions":
                     permissions = body.get("permissions")
                     if not isinstance(permissions, dict):
                         raise GatewayError("permissions precisa ser um objeto.")
-                    self._send(200, _call_pc(config, "POST", "/api/permissions", {"permissions": permissions}))
+                    self._send(
+                        200,
+                        _call_pc(config, "POST", "/api/permissions", {"permissions": permissions}),
+                    )
                 elif path == "/api/chat":
                     message = body.get("message")
                     if not isinstance(message, str) or not message.strip() or len(message) > 2000:
                         raise GatewayError("message precisa ter de 1 a 2000 caracteres.")
-                    self._send(200, _call_pc(config, "POST", "/api/chat", {"message": message.strip()}))
+                    self._send(
+                        200,
+                        _call_pc(config, "POST", "/api/chat", {"message": message.strip()}),
+                    )
                 else:
                     self._send(404, {"error": "rota nao encontrada"})
             except (GatewayError, ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
