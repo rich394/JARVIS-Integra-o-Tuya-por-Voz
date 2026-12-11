@@ -22,6 +22,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from jarvis.armazenamento import pasta_usuario
+from jarvis.command_broker import CommandBroker
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +143,7 @@ def create_server(
     host: str = DEFAULT_HOST,
     port: int = DEFAULT_PORT,
     allowed_origins: frozenset[str] | None = None,
+    command_broker: CommandBroker | None = None,
 ) -> ThreadingHTTPServer:
     """Cria o servidor; separado da inicializacao para facilitar testes automatizados."""
     if len(token) < 40:
@@ -149,6 +151,7 @@ def create_server(
     service = AssistantService(assistant)
     origins = allowed_origins if allowed_origins is not None else _allowed_origins()
     limiter = _RateLimiter()
+    broker = command_broker or CommandBroker()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "JarvisLocalBridge"
@@ -201,7 +204,7 @@ def create_server(
             if path == "/health":
                 self._send_json(200, {"ok": True, "service": "jarvis-bridge"})
                 return
-            if path not in ("/api/status", "/api/permissions"):
+            if path not in ("/api/status", "/api/permissions", "/api/commands/next"):
                 self._send_json(404, {"error": "rota nao encontrada"})
                 return
             if not self._origin_ok():
@@ -210,6 +213,8 @@ def create_server(
                 self._send_json(401, {"error": "nao autorizado"})
             elif path == "/api/status":
                 self._send_json(200, {"pc": "online", "assistant": service.state})
+            elif path == "/api/commands/next":
+                self._send_json(200, {"command": broker.take()})
             else:
                 from jarvis.tools import permissoes
                 from jarvis.ui import preferencias
@@ -223,7 +228,7 @@ def create_server(
 
         def do_POST(self) -> None:  # noqa: N802
             path = urlsplit(self.path).path
-            if path not in ("/api/chat", "/api/permissions"):
+            if path not in ("/api/chat", "/api/permissions", "/api/commands", "/api/commands/result"):
                 self._send_json(404, {"error": "rota nao encontrada"})
                 return
             if not self._origin_ok():
@@ -247,6 +252,30 @@ def create_server(
                 return
             if not isinstance(body, dict):
                 self._send_json(400, {"error": "corpo JSON invalido"})
+                return
+            if path == "/api/commands":
+                action = body.get("action")
+                if action not in ("on", "off"):
+                    self._send_json(400, {"success": False, "error": "action precisa ser on/off"})
+                    return
+                result = broker.submit(action)
+                self._send_json(200 if result.get("success") else 504, result)
+                return
+            if path == "/api/commands/result":
+                command_id = body.get("id")
+                success = body.get("success")
+                if not isinstance(command_id, str) or len(command_id) != 32 or not isinstance(success, bool):
+                    self._send_json(400, {"success": False, "error": "resultado de comando invalido"})
+                    return
+                result = {
+                    "success": success,
+                    "state": body.get("state") if isinstance(body.get("state"), bool) else None,
+                    "error": str(body.get("error", ""))[:300],
+                }
+                if not broker.complete(command_id, result):
+                    self._send_json(404, {"success": False, "error": "comando expirado ou desconhecido"})
+                    return
+                self._send_json(200, {"success": True})
                 return
             if path == "/api/permissions":
                 from jarvis.ui import preferencias
@@ -295,7 +324,8 @@ def run_bridge(settings: Any) -> None:
 
     registry = ToolRegistry(settings)
     assistant = TextAssistant(settings, registry)
-    server = create_server(assistant, token, host, port)
+    broker = CommandBroker()
+    server = create_server(assistant, token, host, port, command_broker=broker)
 
     print("JARVIS: ponte local iniciada.")
     print(f"Porta: {port} | arquivo do token: {token_path}")
