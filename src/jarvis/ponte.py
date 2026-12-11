@@ -292,16 +292,24 @@ def create_server(
 
                 permissions = body.get("permissions")
                 if not preferencias.salvar_permissoes(permissions):
-                    self._send_json(400, {"error": "permissoes invalidas; nenhuma alteracao foi salva"})
+                    self._send_json(
+                        400, {"error": "permissoes invalidas; nenhuma alteracao foi salva"}
+                    )
                     return
-                self._send_json(200, {"success": True, "permissions": preferencias.carregar_permissoes()})
+                self._send_json(
+                    200,
+                    {"success": True, "permissions": preferencias.carregar_permissoes()},
+                )
                 return
             if not isinstance(body.get("message"), str):
                 self._send_json(400, {"error": "informe message como texto"})
                 return
             message = body["message"].strip()
             if not message or len(message) > MAX_MESSAGE_CHARS:
-                self._send_json(400, {"error": f"message deve ter de 1 a {MAX_MESSAGE_CHARS} caracteres"})
+                self._send_json(
+                    400,
+                    {"error": f"message deve ter de 1 a {MAX_MESSAGE_CHARS} caracteres"},
+                )
                 return
             reply = service.ask(message)
             if reply is None:
