@@ -232,7 +232,10 @@ def create_server(
         def do_POST(self) -> None:  # noqa: N802
             path = urlsplit(self.path).path
             if path not in (
-                "/api/chat", "/api/permissions", "/api/commands", "/api/commands/result"
+                "/api/chat",
+                "/api/permissions",
+                "/api/commands",
+                "/api/commands/result",
             ):
                 self._send_json(404, {"error": "rota nao encontrada"})
                 return
