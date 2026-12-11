@@ -60,7 +60,8 @@ Rotas da ponte Windows:
 - `GET /health` — teste simples sem dados privados.
 - `GET /api/status` — exige `Authorization: Bearer <token>`.
 - `GET /api/permissions` e `POST /api/permissions` — consultam/alteram as permissões; o servidor valida o conjunto completo e o ToolRegistry passa a usar os novos valores imediatamente.
-- `POST /api/chat` — exige o mesmo token e recebe `{"message":"..."}`.
+- `POST /api/chat` — recebe `{"message":"..."}`.
+- `GET /api/commands/next`, `POST /api/commands` e `POST /api/commands/result` — fila interna autenticada para comandos de luz; aceita somente `on` e `off`.
 
 A origem web padrão permitida é `http://127.0.0.1:8080` e `http://localhost:8080`. Se o painel
 usar outra origem local, configure `JARVIS_BRIDGE_ALLOWED_ORIGINS` no ambiente do Windows com
@@ -105,10 +106,22 @@ tem estas rotas para o painel:
 - `POST /api/wake` com `{}`
 - `POST /api/chat` com `{"message":"..."}`
 
-A interface atual ainda precisa chamar essas rotas. Como o ZIP enviado contém apenas o projeto
-Windows, e não os arquivos atuais do painel/servidor Termux, a ligação dos botões existentes
-será feita quando esses arquivos forem incorporados. Este gateway é separado para não substituir
-nem quebrar o servidor que já funciona na porta 8080.
+O gateway mantém as rotas `/api/light` usadas pelos botões atuais sem alterá-las. Quando
+`tuya`, `pc_bridge_url` e `pc_bridge_token` estão configurados, ele também inicia um worker em
+segundo plano que consulta a fila autenticada do PC, executa somente ligar/desligar pela Tuya e
+devolve o resultado. Não é necessário abrir outra porta no celular: o Termux inicia a conexão
+com o PC, e o gateway continua escutando somente em `127.0.0.1:8081`.
+
+Para controlar a luz pela voz:
+
+1. Mantenha `jarvis --modo ponte` aberto no Windows.
+2. Mantenha o gateway do Termux aberto no celular, com os três campos de conexão preenchidos.
+3. Abra a engrenagem do JARVIS no PC, entre em **Permissões** e ative **Casa inteligente**.
+4. Fale "Jarvis, ligue a luz" ou "Jarvis, desligue a luz".
+
+A permissão **Casa inteligente** começa desligada e não libera nenhuma outra ferramenta. Se o
+celular ou a ponte estiverem indisponíveis, o JARVIS informa que não conseguiu confirmar a ação.
+Os botões atuais do painel continuam usando `/api/light` diretamente no Termux.
 
 ## 3. Wake-on-LAN no Windows
 
