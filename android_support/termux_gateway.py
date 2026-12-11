@@ -14,6 +14,7 @@ import os
 import re
 import socket
 import time
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -213,7 +214,7 @@ def wake_on_lan(mac: str, broadcast: str = "255.255.255.255", port: int = 9) -> 
         raise GatewayError("Nao consegui enviar o pacote Wake-on-LAN.") from exc
 
 
-def _call_pc(config: dict[str, Any], method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+def _call_pc(config: dict[str, Any], method: str, path: str, body: dict[str, Any] | None = None, timeout_s: float = 60) -> dict[str, Any]:
     base = str(config.get("pc_bridge_url", "")).rstrip("/")
     token = str(config.get("pc_bridge_token", ""))
     if not base.startswith("http://") or not token:
@@ -226,7 +227,7 @@ def _call_pc(config: dict[str, Any], method: str, path: str, body: dict[str, Any
         method=method,
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urllib.request.urlopen(request, timeout=timeout_s) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         if exc.code in (401, 403):
@@ -359,6 +360,37 @@ def create_handler(config: dict[str, Any]):
             except (GatewayError, ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
                 self._send(400, {"error": str(exc)})
 
+    if tuya is not None and config.get("pc_bridge_url") and config.get("pc_bridge_token"):
+        def poll_commands() -> None:
+            while True:
+                try:
+                    response = _call_pc(config, "GET", "/api/commands/next", timeout_s=6)
+                    command = response.get("command")
+                    if not isinstance(command, dict):
+                        time.sleep(1)
+                        continue
+                    command_id = command.get("id")
+                    action = command.get("action")
+                    if not isinstance(command_id, str) or len(command_id) != 32 or action not in ("on", "off"):
+                        continue
+                    try:
+                        result = tuya.set_power(action == "on")
+                        payload = {
+                            "id": command_id,
+                            "success": result.get("success") is True,
+                            "state": result.get("state") if isinstance(result.get("state"), bool) else action == "on",
+                            "error": "",
+                        }
+                    except GatewayError as exc:
+                        payload = {"id": command_id, "success": False, "state": None, "error": str(exc)}
+                    _call_pc(config, "POST", "/api/commands/result", payload, timeout_s=8)
+                except GatewayError:
+                    time.sleep(3)
+                except Exception:
+                    time.sleep(3)
+
+        threading.Thread(target=poll_commands, name="jarvis-tuya-poller", daemon=True).start()
+
     return Handler
 
 
@@ -373,6 +405,7 @@ def main() -> None:
     server = ThreadingHTTPServer((host, port), create_handler(config))
     print(f"JARVIS Gateway ativo em http://{host}:{port}")
     print("Endpoints: /health, /api/status, /api/permissions, /api/light, /api/wake, /api/chat")
+    print("Ponte de comandos do PC: ativa quando pc_bridge_url/token e Tuya estao configurados.")
     print("Mantenha esta sessao do Termux aberta; Ctrl+C encerra.")
     try:
         server.serve_forever(poll_interval=0.5)
