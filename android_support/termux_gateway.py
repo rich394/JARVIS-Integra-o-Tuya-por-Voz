@@ -13,8 +13,8 @@ import json
 import os
 import re
 import socket
-import time
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -371,7 +371,11 @@ def create_handler(config: dict[str, Any]):
                         continue
                     command_id = command.get("id")
                     action = command.get("action")
-                    if not isinstance(command_id, str) or len(command_id) != 32 or action not in ("on", "off"):
+                    if (
+                        not isinstance(command_id, str)
+                        or len(command_id) != 32
+                        or action not in ("on", "off")
+                    ):
                         continue
                     try:
                         result = tuya.set_power(action == "on")
@@ -383,7 +387,9 @@ def create_handler(config: dict[str, Any]):
                         }
                     except GatewayError as exc:
                         payload = {"id": command_id, "success": False, "state": None, "error": str(exc)}
-                    _call_pc(config, "POST", "/api/commands/result", payload, timeout_s=8)
+                    _call_pc(
+                        config, "POST", "/api/commands/result", payload, timeout_s=8
+                    )
                 except GatewayError:
                     time.sleep(3)
                 except Exception:
