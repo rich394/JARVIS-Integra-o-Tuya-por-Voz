@@ -1,0 +1,21 @@
+{
+  "listen_host": "127.0.0.1",
+  "listen_port": 8081,
+  "allowed_origins": [
+    "http://127.0.0.1:8080",
+    "http://localhost:8080"
+  ],
+  "pc_bridge_url": "http://192.168.1.100:8765",
+  "pc_bridge_token": "COLE_AQUI_O_TOKEN_GERADO_NO_WINDOWS",
+  "wake_on_lan": {
+    "mac": "AA-BB-CC-DD-EE-FF",
+    "broadcast": "192.168.1.255",
+    "port": 9
+  },
+  "tuya": {
+    "endpoint": "https://openapi-ueaz.tuyaus.com",
+    "client_id": "COLE_SEU_ACCESS_ID_AQUI",
+    "client_secret": "COLE_SEU_ACCESS_SECRET_AQUI",
+    "device_id": "eb6047fa7cb79d3011v4mw"
+  }
+}
