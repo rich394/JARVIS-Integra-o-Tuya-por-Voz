@@ -26,6 +26,7 @@ DESLIGADO = {
     "internet": False,
     "email": False,
     "outros_drives": False,
+    "casa_inteligente": False,
 }
 TUDO = {
     "arquivos": "ler_gravar_excluir",
@@ -33,6 +34,7 @@ TUDO = {
     "internet": True,
     "email": True,
     "outros_drives": True,
+    "casa_inteligente": True,
 }
 
 # Contrato da rodada 0.9: ferramenta -> o que precisa estar ligado.
@@ -54,6 +56,7 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "create_text_file": ("arquivos", "ler_gravar"),
     "write_word_document": ("arquivos", "ler_gravar"),
     "delete_to_trash": ("arquivos", "ler_gravar_excluir"),
+    "control_light": ("casa_inteligente", True),
 }
 
 
@@ -169,7 +172,7 @@ def test_cada_nivel_de_arquivos(nivel: str) -> None:
         assert not permissoes.permitido(ferramenta, {**DESLIGADO, "arquivos": nivel})
 
 
-@pytest.mark.parametrize("categoria", ["apps", "internet", "email"])
+@pytest.mark.parametrize("categoria", ["apps", "internet", "email", "casa_inteligente"])
 def test_cada_categoria_liga_so_as_suas(categoria: str) -> None:
     ligado = {**DESLIGADO, categoria: True}
     for ferramenta, exigencia in CONTRATO.items():
@@ -543,7 +546,7 @@ def test_permissoes_estado(prefs: Path) -> None:
     estado = _api().permissoes_estado()
     assert estado["ok"] is True and estado["permissoes"] == DESLIGADO
     assert [n["id"] for n in estado["niveis"]] == list(permissoes.NIVEIS_ARQUIVOS)
-    assert [c["id"] for c in estado["chaves"]] == ["apps", "internet", "email", "outros_drives"]
+    assert [c["id"] for c in estado["chaves"]] == ["apps", "internet", "email", "outros_drives", "casa_inteligente"]
     assert estado["sempre_bloqueado"] == list(permissoes.SEMPRE_BLOQUEADO)
     excluir = estado["niveis"][-1]["descricao"]
     assert "Mesmo assim ele sempre pergunta antes de apagar" in excluir
