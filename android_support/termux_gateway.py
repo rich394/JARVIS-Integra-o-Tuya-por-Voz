@@ -167,7 +167,12 @@ class TuyaCloudClient:
             and str(item.get("type", "")).lower() == "boolean"
             and str(item.get("code", "")).startswith("switch")
         ]
-        candidates.sort(key=lambda item: (str(item.get("code")) != "switch_1", str(item.get("code"))))
+        candidates.sort(
+            key=lambda item: (
+                str(item.get("code")) != "switch_1",
+                str(item.get("code")),
+            )
+        )
         if not candidates:
             raise GatewayError("Nao encontrei um comando Booleano de interruptor para essa luz.")
         self._switch_code_cache = str(candidates[0]["code"])
@@ -356,7 +361,9 @@ def create_handler(config: dict[str, Any]):
                 body = self._json_body()
                 if path == "/api/light":
                     if tuya is None:
-                        raise GatewayError("Configure os dados Tuya no arquivo jarvis_gateway.json.")
+                        raise GatewayError(
+                            "Configure os dados Tuya no arquivo jarvis_gateway.json."
+                        )
                     action = body.get("action")
                     if action not in ("on", "off"):
                         raise GatewayError("action precisa ser 'on' ou 'off'.")
