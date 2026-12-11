@@ -67,8 +67,10 @@ def test_tuya_switch_code_escolhe_comando_booleano_switch_1() -> None:
             "device_id": "device",
         }
     )
-    client._api = lambda *_args, **_kwargs: {"functions": [
-        {"code": "countdown_1", "type": "Integer"},
-        {"code": "switch_1", "type": "Boolean"},
-    ]}
+    client._api = lambda *_args, **_kwargs: {
+        "functions": [
+            {"code": "countdown_1", "type": "Integer"},
+            {"code": "switch_1", "type": "Boolean"},
+        ]
+    }
     assert client._switch_code() == "switch_1"
