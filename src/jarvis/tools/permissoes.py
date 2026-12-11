@@ -34,7 +34,13 @@ CHAVE_CASA_INTELIGENTE = "casa_inteligente"
 
 # Niveis de Arquivos, do menor para o maior (cada um inclui os anteriores).
 NIVEIS_ARQUIVOS: tuple[str, ...] = ("nenhum", "ler", "ler_gravar", "ler_gravar_excluir")
-CHAVES_BOOL: tuple[str, ...] = (CHAVE_APPS, CHAVE_INTERNET, CHAVE_EMAIL, CHAVE_OUTROS_DRIVES, CHAVE_CASA_INTELIGENTE)
+CHAVES_BOOL: tuple[str, ...] = (
+    CHAVE_APPS,
+    CHAVE_INTERNET,
+    CHAVE_EMAIL,
+    CHAVE_OUTROS_DRIVES,
+    CHAVE_CASA_INTELIGENTE,
+)
 CHAVES: tuple[str, ...] = (CHAVE_ARQUIVOS, *CHAVES_BOOL)
 
 PADRAO: Mapping[str, Any] = types.MappingProxyType(
