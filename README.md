@@ -265,6 +265,7 @@ reiniciar.
 | **Abrir sites e pesquisar** | Abrir endereços e pesquisar no Google. |
 | **Preparar e-mails** | Deixar um e-mail pronto no seu programa de e-mail. **Ele nunca envia**: quem clica em Enviar é você. |
 | **Outros discos** | Mexer fora das suas pastas pessoais (por exemplo no disco `D:` ou num pendrive). Desligado, ele só mexe na sua pasta de usuário (Área de Trabalho, Documentos, Downloads...) e no OneDrive. |
+| **Casa inteligente** | Ligar e desligar a lâmpada Tuya/Smart Life pelo microfone. Exige a ponte Windows + Termux e começa desligada. |
 
 E tem o que fica **sempre bloqueado**, sem chave para ligar: arquivos de chave e senha
 (como o `.env`), as pastas do Windows, Arquivos de Programas e ProgramData, a raiz dos discos,
@@ -283,6 +284,7 @@ Editor de Registro, executáveis, scripts e pastas de rede.
 | `jarvis` | O mesmo que o atalho (caminho 2, com o ambiente ativado). |
 | `jarvis --modo voz` | Voz **só no terminal**, mostrando as falas e as ações. Ctrl+C para sair. |
 | `jarvis --modo texto` | Modo **texto** no terminal. Digite `sair` para encerrar. |
+| `jarvis --modo ponte` | Mantém a ponte local autenticada para o painel Android e os comandos da casa inteligente. Deixe aberto em outro terminal. |
 | `jarvis --criar-atalho` | Cria o atalho **Jarvis** na Área de Trabalho (abre a janela). |
 | `jarvis --versao` | Mostra a versão instalada. |
 | `python -m jarvis` | Mesmo que `jarvis` (útil se o comando não for encontrado). |
@@ -307,6 +309,7 @@ eles usam a chave que você já salvou pela janela (ou a do `.env`). Sem chave, 
 - "Procura o arquivo depósito nos documentos e lê para mim." / "Resume esse PDF."
 - "Transcreve esse texto num documento do Word." (cria um `.docx` novo e abre no Word)
 - "Escreve um e-mail para joao@exemplo.com avisando que chego às 10h. Deixa pronto para enviar."
+- "Jarvis, ligue a luz." / "Jarvis, desligue a luz." (com a permissão **Casa inteligente** e a ponte Android ativa).
 
 Cada um desses só funciona com a permissão certa ligada (veja [Permissões](#permissões)).
 
