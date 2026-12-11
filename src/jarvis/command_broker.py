@@ -38,12 +38,11 @@ class CommandBroker:
             }
         with self._lock:
             pending = self._pending.pop(command_id, None)
-        if pending and pending["result"]:
-            return pending["result"]
-        return {
-            "success": False,
-            "error": "O resultado do comando não foi recebido.",
-        }
+        return (
+            pending["result"]
+            if pending and pending["result"]
+            else {"success": False, "error": "O resultado do comando não foi recebido."}
+        )
 
     def take(self) -> dict[str, str] | None:
         while True:
