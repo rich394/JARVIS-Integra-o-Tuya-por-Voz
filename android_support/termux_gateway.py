@@ -97,11 +97,15 @@ class TuyaCloudClient:
             sign_source = self.client_id + token + timestamp + nonce + string_to_sign
         else:
             sign_source = self.client_id + timestamp + nonce + string_to_sign
-        signature = hmac.new(
-            self.client_secret.encode("utf-8"),
-            sign_source.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest().upper()
+        signature = (
+            hmac.new(
+                self.client_secret.encode("utf-8"),
+                sign_source.encode("utf-8"),
+                hashlib.sha256,
+            )
+            .hexdigest()
+            .upper()
+        )
         headers = {
             "client_id": self.client_id,
             "sign": signature,
@@ -162,7 +166,8 @@ class TuyaCloudClient:
         if not isinstance(functions, list):
             raise GatewayError("A lista de funcoes do dispositivo veio em formato inesperado.")
         candidates = [
-            item for item in functions
+            item
+            for item in functions
             if isinstance(item, dict)
             and str(item.get("type", "")).lower() == "boolean"
             and str(item.get("code", "")).startswith("switch")
@@ -400,6 +405,7 @@ def create_handler(config: dict[str, Any]):
                 self._send(400, {"error": str(exc)})
 
     if tuya is not None and config.get("pc_bridge_url") and config.get("pc_bridge_token"):
+
         def poll_commands() -> None:
             while True:
                 try:
@@ -435,9 +441,7 @@ def create_handler(config: dict[str, Any]):
                             "state": None,
                             "error": str(exc),
                         }
-                    _call_pc(
-                        config, "POST", "/api/commands/result", payload, timeout_s=8
-                    )
+                    _call_pc(config, "POST", "/api/commands/result", payload, timeout_s=8)
                 except GatewayError:
                     time.sleep(3)
                 except Exception:
