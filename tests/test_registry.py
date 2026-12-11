@@ -34,6 +34,8 @@ EXPECTED_NAMES = [
     "write_word_document",
     # escritorio
     "draft_email",
+    # casa inteligente
+    "control_light",
 ]
 
 
@@ -50,6 +52,7 @@ TUDO_LIBERADO = {
     "internet": True,
     "email": True,
     "outros_drives": True,
+    "casa_inteligente": True,
 }
 
 
