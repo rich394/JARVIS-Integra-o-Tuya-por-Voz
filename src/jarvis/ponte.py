@@ -219,12 +219,15 @@ def create_server(
                 from jarvis.tools import permissoes
                 from jarvis.ui import preferencias
 
-                self._send_json(200, {
-                    "permissions": preferencias.carregar_permissoes(),
-                    "file_levels": dict(permissoes.ROTULOS_ARQUIVOS),
-                    "descriptions": dict(permissoes.DESCRICOES_CHAVES),
-                    "always_blocked": list(permissoes.SEMPRE_BLOQUEADO),
-                })
+                self._send_json(
+                    200,
+                    {
+                        "permissions": preferencias.carregar_permissoes(),
+                        "file_levels": dict(permissoes.ROTULOS_ARQUIVOS),
+                        "descriptions": dict(permissoes.DESCRICOES_CHAVES),
+                        "always_blocked": list(permissoes.SEMPRE_BLOQUEADO),
+                    },
+                )
 
         def do_POST(self) -> None:  # noqa: N802
             path = urlsplit(self.path).path
