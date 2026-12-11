@@ -214,7 +214,13 @@ def wake_on_lan(mac: str, broadcast: str = "255.255.255.255", port: int = 9) -> 
         raise GatewayError("Nao consegui enviar o pacote Wake-on-LAN.") from exc
 
 
-def _call_pc(config: dict[str, Any], method: str, path: str, body: dict[str, Any] | None = None, timeout_s: float = 60) -> dict[str, Any]:
+def _call_pc(
+    config: dict[str, Any],
+    method: str,
+    path: str,
+    body: dict[str, Any] | None = None,
+    timeout_s: float = 60,
+) -> dict[str, Any]:
     base = str(config.get("pc_bridge_url", "")).rstrip("/")
     token = str(config.get("pc_bridge_token", ""))
     if not base.startswith("http://") or not token:
@@ -382,11 +388,20 @@ def create_handler(config: dict[str, Any]):
                         payload = {
                             "id": command_id,
                             "success": result.get("success") is True,
-                            "state": result.get("state") if isinstance(result.get("state"), bool) else action == "on",
+                            "state": (
+                                result.get("state")
+                                if isinstance(result.get("state"), bool)
+                                else action == "on"
+                            ),
                             "error": "",
                         }
                     except GatewayError as exc:
-                        payload = {"id": command_id, "success": False, "state": None, "error": str(exc)}
+                        payload = {
+                            "id": command_id,
+                            "success": False,
+                            "state": None,
+                            "error": str(exc),
+                        }
                     _call_pc(
                         config, "POST", "/api/commands/result", payload, timeout_s=8
                     )
